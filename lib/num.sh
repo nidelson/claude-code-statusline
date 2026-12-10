@@ -40,10 +40,14 @@ sl_pct() {
 #
 # LC_ALL=C porque num locale de vírgula decimal o printf do bash rejeita
 # "24.30" — o valor vem de JSON, onde o separador é sempre ponto.
+#
+# Como `local`, e não no prefixo do comando: no bash 3.2 do macOS o
+# `LC_ALL=C printf` não troca o locale do builtin, e o valor era recusado do
+# mesmo jeito. Mesmo arranjo de widgets/cost.sh.
 sl_round() {
-  local v="$1"
+  local LC_ALL=C v="$1"
   case "$v" in ''|*[!0-9.]*) return 1 ;; esac
-  LC_ALL=C printf '%.0f' "$v" 2>/dev/null
+  printf '%.0f' "$v" 2>/dev/null
 }
 
 # 69000 → "69k", 1000000 → "1.0M", 950 → "950".

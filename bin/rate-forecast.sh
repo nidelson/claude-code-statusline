@@ -16,6 +16,11 @@
 #
 # Spec: docs/superpowers/specs/2026-07-25-statusline-rate-forecast-design.md
 
+# O TSV guarda decimais com ponto, e o awk do macOS lê os campos no locale do
+# ambiente: em pt_BR, "60.9" vira 60, e a diferença para o valor atual aparece
+# como consumo que não houve.
+export LC_ALL=C
+
 label=${1:-}
 used=${2:-}
 resets=${3:-}
