@@ -76,8 +76,15 @@ jobs:
         env:
           LC_ALL: pt_BR.UTF-8
         run: |
-          # Sem o locale instalado o macOS cai em "C" calado, e este passo ficaria
-          # verde sem testar nada.
+          # /bin na frente: o bats acha o bash pelo PATH, e só o 3.2 do sistema
+          # tem o defeito do printf.
+          export PATH="/bin:$PATH"
+          # Sem o bash 3.2 ou sem o locale, que o macOS troca por "C" calado, este
+          # passo ficaria verde sem testar nada.
+          if ! bash -c '[ "${BASH_VERSINFO[0]}" = 3 ]'; then
+            echo "FAIL: expected the system bash 3.2, got $(bash --version)"
+            exit 1
+          fi
           if [ "$(/usr/bin/awk 'BEGIN{printf "%.1f", 1.5}')" != "1,5" ]; then
             echo "FAIL: pt_BR.UTF-8 is not active on this runner; pick another decimal-comma locale in ci.yml"
             exit 1
