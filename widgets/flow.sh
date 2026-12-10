@@ -27,7 +27,7 @@
 # Daí os dois relógios:
 #
 #   render   invalidado pelo mtime do JSON — o número novo aparece no instante
-#            em que a busca termina, sem esperar TTL nenhum
+#            em que a busca termina — e a cada minuto, pelas regressivas
 #   refresh  limitado por um arquivo marcador, para não martelar a API
 #
 # Um TTL único para os dois obrigaria a escolher entre mostrar dado velho e
@@ -433,15 +433,17 @@ widget_flow_render() {
   # configurações diferentes do mesmo JSON produzem linhas diferentes. `icons`
   # entra junto porque troca os rótulos.
   #
-  # SL_NOW também, e por um motivo que só existe fora de produção: lá a variável
-  # é vazia e some da chave, mas a suíte injeta relógios diferentes sobre o mesmo
-  # fixture, e sem isso a segunda leitura receberia a linha da primeira.
+  # O relógio fica de fora. bin/statusline.sh preenche SL_NOW a cada repaint, e
+  # com ele na chave o cache nunca acertaria, além de deixar um arquivo por
+  # segundo em SL_CACHE_DIR.
   #
-  # A regressiva da renovação, portanto, só é recalculada quando o JSON muda —
-  # uma vez por TTL. Numa cota que renova por mês a menor unidade que aparece na
-  # tela é a hora, e cinco minutos de defasagem não a movem.
+  # Duas coisas envelhecem a linha: o JSON novo, que aparece na hora, e o
+  # minuto, porque as regressivas têm de andar mesmo com a busca parada. No
+  # empate de mtime, que tem resolução de um segundo, refaz.
   sl_cache_key_set flow \
-    "$file|$metric|$sep|${SL_CONFIG_ICONS:-1}|$renewal|$label|${SL_NOW:-}"
+    "$file|$metric|$sep|${SL_CONFIG_ICONS:-1}|$renewal|$label"
   key="$SL_CACHE_KEY"
-  cache_by_mtime "$key" "$file" _flow_compute "$file" "$metric" "$sep" "$label"
+  ttl=0
+  [ "$SL_CACHE_DIR/$key" -nt "$file" ] && ttl=60
+  cache_by_ttl "$key" "$ttl" _flow_compute "$file" "$metric" "$sep" "$label"
 }

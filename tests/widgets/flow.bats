@@ -455,6 +455,7 @@ EOF
 
 @test "reuses the cached value" {
   write_cache
+  touch -t 202001010000 "$JSON"
   quiet_config
   widget_flow_render >/dev/null
   cache_file="$(find "$SL_CACHE_DIR" -type f -name 'flow-*' | head -1)"
@@ -922,4 +923,22 @@ EOF
   rm -f "$JSON"
   run widget_flow_render
   [ -z "$output" ]
+}
+
+@test "a later repaint reuses the rendered line" {
+  # O entrypoint preenche SL_NOW a cada repaint. Com o relógio na chave, o cache
+  # nunca acertava: cada segundo refazia a conta e deixava um arquivo novo.
+  local computes="$BATS_TEST_TMPDIR/computes"
+  _flow_compute() { echo x >> "$computes"; printf 'linha'; }
+  write_cache
+  touch -t 202001010000 "$JSON"
+  quiet_config
+  widget_flow_render >/dev/null
+  SL_NOW=$((NOW + 60))
+  widget_flow_render >/dev/null
+  # Contraprova: um minuto depois a regressiva tem de andar.
+  [ "$(wc -l < "$computes" | tr -d ' ')" = "2" ]
+  SL_NOW=$((NOW + 61))
+  widget_flow_render >/dev/null
+  [ "$(wc -l < "$computes" | tr -d ' ')" = "2" ]
 }
