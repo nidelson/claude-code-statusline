@@ -1097,7 +1097,7 @@ O `version.txt` existe só porque o `simple` o exige; num projeto shell não há
 manifest de linguagem que sirva de âncora. Quem propaga o número dele para o
 `plugin.json` é o `jsonpath` em `release-please-config.json`.
 
-A `main` exige os três checks do CI. No PR de release, aberto pelo
+A `main` exige os checks do CI. No PR de release, aberto pelo
 `GITHUB_TOKEN`, o GitHub segura o CI até alguém clicar em "Approve workflows to
 run"; sem esse clique o merge fica bloqueado.
 
