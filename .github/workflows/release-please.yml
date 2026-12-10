@@ -18,16 +18,10 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
-      # Sem `token:` explícito a action usa o GITHUB_TOKEN. A consequência
-      # documentada é que o PR de release não dispara outros workflows, então o
-      # ci.yml não roda nele. É aceitável aqui: o PR de release só toca
-      # CHANGELOG.md, version.txt e .claude-plugin/plugin.json — nenhum código
-      # shell — e o ci.yml roda no push para main, cobrindo o merge.
-      #
-      # Se um dia a main ganhar branch protection exigindo checks, o PR de
-      # release passa a travar sem check verde. A saída é um PAT em secret
-      # (`token: ${{ secrets.RELEASE_PLEASE_TOKEN }}`), que é o workaround
-      # oficial para eventos do GITHUB_TOKEN não encadearem workflows.
+      # Sem `token:` explícito a action usa o GITHUB_TOKEN. A consequência é que o
+      # CI do PR de release fica em "action required" até alguém aprová-lo, e a
+      # main exige os checks. É um clique, no último commit antes do merge; dispensá-lo pediria um PAT
+      # em secret (`token: ${{ secrets.RELEASE_PLEASE_TOKEN }}`).
       - uses: googleapis/release-please-action@v4
         with:
           config-file: release-please-config.json

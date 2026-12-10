@@ -1097,11 +1097,9 @@ O `version.txt` existe só porque o `simple` o exige; num projeto shell não há
 manifest de linguagem que sirva de âncora. Quem propaga o número dele para o
 `plugin.json` é o `jsonpath` em `release-please-config.json`.
 
-O PR de release não tem check de CI verde, e isso é esperado: eventos do
-`GITHUB_TOKEN` não disparam outros workflows. Ele só toca changelog e versões, e
-o `ci.yml` roda no push para `main`, então o merge fica coberto. Se a `main`
-ganhar branch protection exigindo checks, o PR passa a travar — a saída é um PAT,
-e o caminho está comentado em `.github/workflows/release-please.yml`.
+A `main` exige os três checks do CI. No PR de release, aberto pelo
+`GITHUB_TOKEN`, o GitHub segura o CI até alguém clicar em "Approve workflows to
+run"; sem esse clique o merge fica bloqueado.
 
 [rp]: https://github.com/googleapis/release-please
 
