@@ -371,3 +371,19 @@ blocked() {
   run rf 1010800 70
   [ "$(blocked "$output")" -lt 1015428 ]
 }
+
+# ── Locale ──
+
+@test "flat usage projects the same under a comma decimal locale" {
+  # O awk do macOS lê os campos do TSV no locale do ambiente: em pt_BR, "60.9"
+  # vira 60, e uso parado parecia consumo de 0,9 ponto — o bastante para levar
+  # a janela de 5h de warn a crit.
+  locale -a 2>/dev/null | grep -qi '^pt_BR\.utf-\?8$' || skip "pt_BR locale not installed"
+  local now=$((RESETS - 10000))
+  seed 5h "$RESETS" "$((now - 320))" 60.9
+  expected="$(LC_ALL=C rf "$now" 60.9)"
+  seed 5h "$RESETS" "$((now - 320))" 60.9
+  run env LC_ALL=pt_BR.UTF-8 CLAUDE_RATE_NOW="$now" CLAUDE_RATE_STATE_DIR="$TESTDIR" \
+    bash "$BIN" 5h 60.9 "$RESETS" "$WINDOW"
+  [ "$(level_proj "$expected")" = "warn 137" ] && [ "$output" = "$expected" ]
+}

@@ -55,6 +55,16 @@ setup() {
   [ "$status" -eq 1 ]
 }
 
+@test "round takes a decimal under a comma decimal locale" {
+  # Reproduz o Mac de fábrica em pt_BR: no bash 3.2, `LC_ALL=C printf` não troca
+  # o locale do builtin, o printf recusa "24.6" e todo widget com percentual
+  # decimal sumia. O bash 5 troca, então só o macOS sabe derrubar este teste.
+  locale -a 2>/dev/null | grep -qi '^pt_BR\.utf-\?8$' || skip "pt_BR locale not installed"
+  export LC_ALL=pt_BR.UTF-8
+  run sl_round 24.6
+  [ "$status" -eq 0 ] && [ "$output" = "25" ]
+}
+
 @test "round takes a decimal up" {
   run sl_round 24.9
   [ "$output" = "25" ]

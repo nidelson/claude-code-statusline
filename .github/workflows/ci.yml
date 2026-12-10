@@ -67,6 +67,33 @@ jobs:
         if: runner.os != 'Windows'
         run: bats -r tests
 
+      # Número decimal é onde o locale morde: bash 3.2 e o awk do macOS leem
+      # "24.6" no locale do ambiente, e em vírgula decimal widget some e previsão
+      # erra. Só o macOS tem os dois, e só uma rodada inteira nesse locale acusa
+      # o próximo caso — os testes pontuais cobrem os que já apareceram.
+      - name: Run the test suite under a decimal-comma locale (macOS)
+        if: runner.os == 'macOS'
+        env:
+          LC_ALL: pt_BR.UTF-8
+        run: |
+          # /bin na frente: o bats acha o bash pelo PATH, e só o 3.2 do sistema
+          # tem o defeito do printf.
+          export PATH="/bin:$PATH"
+          # Sem o bash 3.2 ou sem o locale, que o macOS troca por "C" calado, este
+          # passo ficaria verde sem testar nada.
+          if ! bash -c '[ "${BASH_VERSINFO[0]}" = 3 ]'; then
+            echo "FAIL: expected the system bash 3.2, got $(bash --version)"
+            exit 1
+          fi
+          if [ "$(/usr/bin/awk 'BEGIN{printf "%.1f", 1.5}')" != "1,5" ]; then
+            echo "FAIL: pt_BR.UTF-8 is not active on this runner; pick another decimal-comma locale in ci.yml"
+            exit 1
+          fi
+          # Falha só aqui = número decimal lido ou formatado no locale do usuário.
+          # Conserto: LC_ALL=C no processo externo (awk, date), ou `local LC_ALL=C`
+          # na função que usa o printf do bash.
+          bats -r tests
+
       # ── Por que o Windows roda só um pedaço ──
       #
       # Medido: a suíte inteira passa de vinte minutos no runner Windows, contra
