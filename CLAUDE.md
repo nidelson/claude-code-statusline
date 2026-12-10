@@ -41,7 +41,7 @@ nada; dependência ausente degrada.
 Quem usa já decorou a linha. Informação nova entra embaixo ou num widget opcional.
 
 ## Default da configuração em dois lugares
-<!-- sensor: pendente: teste comparando os dois -->
+<!-- sensor: tests/config.bats -->
 
 `lib/config.sh` e o Passo 5 de `commands/setup.md` mudam juntos.
 
@@ -52,7 +52,7 @@ Quem usa já decorou a linha. Informação nova entra embaixo ou num widget opci
 última asserção `[[ ]]` de cada teste é cobrada, então verde no macOS não basta.
 
 ## Commits e versão
-<!-- sensor: pendente: lint do título da PR -->
+<!-- sensor: ci "pr-title"; pendente: edição manual de versão e CHANGELOG -->
 
 O squash usa o título da PR, e o release-please tira dele a versão: `fix` e `perf`
 são patch, `feat` é minor. Nunca edite versão nem `CHANGELOG.md` à mão.

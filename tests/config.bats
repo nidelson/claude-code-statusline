@@ -179,3 +179,34 @@ JSON
   sl_config_load "$TMPCFG"
   [ "$(sl_config_widget_opt cache label "padrao")" = "padrao" ]
 }
+
+@test "the setup default matches the built-in default" {
+  local block="$BATS_TEST_TMPDIR/setup.json" builtin
+  sl_config_load "$BATS_TEST_TMPDIR/does-not-exist.json"
+  builtin="$SL_CONFIG_LINES/$SL_CONFIG_SEP/$SL_CONFIG_ICONS"
+
+  # O bloco ```json do Passo 5, sem as cercas.
+  awk '/^## /{step=/^## Passo 5:/} /^```/{inside=0} step&&inside; /^```json/{inside=1}' \
+    "$PROJECT_ROOT/commands/setup.md" > "$block"
+  # Contraprova: um bloco ausente ou ilegível cairia no próprio default, e a
+  # comparação abaixo passaria comparando o default consigo mesmo.
+  if ! jq -e .lines "$block" >/dev/null 2>&1; then
+    echo "Não achei um JSON válido sob o título '## Passo 5:' de commands/setup.md."
+    echo "Se o passo mudou de nome ou de número, ajuste este teste."
+    return 1
+  fi
+  sl_config_load "$block"
+  if [ -n "$SL_CONFIG_WARN" ]; then
+    echo "O JSON do Passo 5 de commands/setup.md não é uma configuração válida:"
+    echo "'lines' tem de ser uma lista de listas de nomes de widget."
+    return 1
+  fi
+
+  if [ "$SL_CONFIG_LINES/$SL_CONFIG_SEP/$SL_CONFIG_ICONS" != "$builtin" ]; then
+    echo "SL_CONFIG_DEFAULT_* em lib/config.sh e o JSON do Passo 5 de"
+    echo "commands/setup.md têm de ser o mesmo default. Mude os dois juntos."
+    diff <(printf '%s\n' "$builtin") \
+         <(printf '%s\n' "$SL_CONFIG_LINES/$SL_CONFIG_SEP/$SL_CONFIG_ICONS")
+    return 1
+  fi
+}
