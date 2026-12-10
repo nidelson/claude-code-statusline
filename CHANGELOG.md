@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.3](https://github.com/nidelson/claude-code-statusline/compare/v0.5.2...v0.5.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* **flow:** cache do fetcher inválido em locale de vírgula decimal ([#34](https://github.com/nidelson/claude-code-statusline/issues/34)) ([a7a615b](https://github.com/nidelson/claude-code-statusline/commit/a7a615bb852677b50234c66bda3bd60b8c98c41d))
+* percentual decimal sumia da barra e distorcia a previsão em pt_BR ([#38](https://github.com/nidelson/claude-code-statusline/issues/38)) ([b332113](https://github.com/nidelson/claude-code-statusline/commit/b3321139c7f1f8524b44d0fa5e12522503155dab))
+* **tips:** custo do cache sempre com ponto decimal ([#36](https://github.com/nidelson/claude-code-statusline/issues/36)) ([baeefd6](https://github.com/nidelson/claude-code-statusline/commit/baeefd6106d688541a31ab463a5863447f6d7bfd))
+
+
+### Performance Improvements
+
+* **flow:** a linha pronta volta a vir do cache ([#39](https://github.com/nidelson/claude-code-statusline/issues/39)) ([0c2e894](https://github.com/nidelson/claude-code-statusline/commit/0c2e8944510a375646e44ab52ffa99ae991954a0))
+
 ## [0.5.2](https://github.com/nidelson/claude-code-statusline/compare/v0.5.1...v0.5.2) (2026-09-02)
 
 
