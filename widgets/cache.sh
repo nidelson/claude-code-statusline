@@ -115,7 +115,7 @@ _cache_probe() {
   local key out
   [ -n "$SL_TRANSCRIPT" ] || return 1
   [ -f "$SL_TRANSCRIPT" ] || return 1
-  # A chave não inclui SL_NOW, ao contrário da do flow: o que se guarda aqui é a
+  # A chave não inclui SL_NOW: o que se guarda aqui é a
   # leitura do arquivo, que não depende do relógio. A regressiva é recalculada a
   # cada repaint sobre o valor guardado, sem custo de processo.
   sl_cache_key_set cache-ttl "$SL_TRANSCRIPT"
